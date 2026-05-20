@@ -1,0 +1,10 @@
+{
+    "name": "LaserEyes",
+    "version_number": "1.0.0",
+    "website_url": "https://github.com/yourname/LaserEyes",
+    "description": "Shoot lasers from your eyes! Configurable damage, range, beam width. Works on PC and Quest standalone. BoneMenu controls.",
+    "dependencies": [
+        "LavaGang-MelonLoader-0.7.0",
+        "bonelib-BoneLib-3.2.1"
+    ]
+}

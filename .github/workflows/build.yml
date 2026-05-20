@@ -1,0 +1,46 @@
+name: Build LaserEyes
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 6.0
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+
+      - name: Download BoneLib
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path lib -Force
+          $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/yowchap/BoneLib/releases/latest"
+          $asset = $releases.assets | Where-Object { $_.name -eq "BoneLib.dll" }
+          if ($asset) {
+            Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "lib\BoneLib.dll"
+            Write-Host "Downloaded BoneLib.dll" -ForegroundColor Green
+          } else {
+            # Fallback: download from Thunderstore
+            Invoke-WebRequest -Uri "https://thunderstore.io/package/download/bonelib/BoneLib/3.2.1/" -OutFile "bonelib.zip"
+            Expand-Archive -Path "bonelib.zip" -DestinationPath "bonelib_extracted" -Force
+            Copy-Item "bonelib_extracted\BoneLib.dll" "lib\BoneLib.dll" -Force
+            Write-Host "Downloaded BoneLib from Thunderstore" -ForegroundColor Green
+          }
+
+      - name: Build
+        run: dotnet build -c Release
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LaserEyes
+          path: bin\Release\net6.0\LaserEyes.dll
